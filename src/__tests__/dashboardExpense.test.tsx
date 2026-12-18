@@ -43,8 +43,8 @@ describe('Dashboard Add Expense flow', () => {
 
     vi.mocked(api.settings.get).mockResolvedValue({
       id: 'u1',
-      email: 'mohittmajhii@gmail.com',
-      fullName: 'Mohit',
+      email: 'owner@local',
+      fullName: 'Owner',
       blockNegativeBalance: false,
       demoModeEnabled: false,
     })
