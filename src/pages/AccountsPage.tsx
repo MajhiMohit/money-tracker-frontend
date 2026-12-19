@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Archive, ArrowLeftRight, Building2, Edit3, Plus, Wallet, Banknote } from 'lucide-react'
+import { Archive, ArrowLeftRight, Building2, Edit3, Plus, Trash2, Wallet, Banknote } from 'lucide-react'
 import { api, ApiClientError, type AccountItem } from '../lib/api'
 import { formatINR } from '../lib/format'
 import { accountSchema } from '../lib/validation'
@@ -18,6 +18,7 @@ export function AccountsPage() {
   const [editing, setEditing] = useState<AccountItem | null>(null)
   const [transferOpen, setTransferOpen] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const query = useQuery({
     queryKey: ['accounts', 'all'],
@@ -73,11 +74,33 @@ export function AccountsPage() {
   }
 
   const toggleArchive = async (acc: AccountItem) => {
+    setActionError(null)
     await api.accounts.archive(acc.id, !acc.archived)
     await Promise.all([
       qc.invalidateQueries({ queryKey: ['accounts'] }),
       qc.invalidateQueries({ queryKey: ['dashboard'] }),
     ])
+  }
+
+  const handleDelete = async (acc: AccountItem) => {
+    setActionError(null)
+    if (!window.confirm(`Delete account "${acc.name}"? This cannot be undone.`)) {
+      return
+    }
+    try {
+      await api.accounts.delete(acc.id)
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['accounts'] }),
+        qc.invalidateQueries({ queryKey: ['dashboard'] }),
+        qc.invalidateQueries({ queryKey: ['reports'] }),
+        qc.invalidateQueries({ queryKey: ['transactions'] }),
+        qc.invalidateQueries({ queryKey: ['calendar'] }),
+      ])
+    } catch (err) {
+      setActionError(
+        err instanceof ApiClientError ? err.message : 'Failed to delete account'
+      )
+    }
   }
 
   if (query.isLoading) return <LoadingState label="Loading accounts..." />
@@ -119,6 +142,15 @@ export function AccountsPage() {
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/30 px-4 py-3 text-xs text-rose-700 dark:text-rose-300"
+        >
+          {actionError}
+        </div>
+      )}
 
       {accounts.length === 0 ? (
         <EmptyState
@@ -205,6 +237,15 @@ export function AccountsPage() {
                   >
                     <Archive className="h-3.5 w-3.5" />
                     {acc.archived ? 'Unarchive' : 'Archive'}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${acc.name}`}
+                    onClick={() => handleDelete(acc)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-rose-200 dark:border-rose-900/60 px-2.5 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete
                   </button>
                 </div>
               </div>

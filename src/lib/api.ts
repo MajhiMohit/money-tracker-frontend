@@ -278,6 +278,7 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ archived }),
       }),
+    delete: (id: string) => request<void>(`/accounts/${id}`, { method: 'DELETE' }),
   },
   categories: {
     list: (kind?: 'INCOME' | 'EXPENSE') =>
