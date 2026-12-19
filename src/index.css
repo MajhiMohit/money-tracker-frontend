@@ -6,4 +6,22 @@
   input, select, textarea {
     @apply focus:outline-none focus:ring-2 focus:ring-emerald-500/70 focus:border-emerald-500;
   }
+
+  input[type='date'] {
+    color-scheme: light;
+    cursor: pointer;
+  }
+
+  .dark input[type='date'] {
+    color-scheme: dark;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.85;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
 }
